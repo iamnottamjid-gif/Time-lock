@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">WakeUp</string>
+    <string name="a11y_desc">Blocks games and social media apps while a wake-up lockout is active.</string>
+</resources>
