@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
@@ -13,8 +14,9 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
@@ -34,6 +36,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        window.statusBarColor = Color.rgb(7, 8, 22)
+        window.navigationBarColor = Color.rgb(7, 8, 22)
 
         // If the app ever crashes, remember why so we can show it next time.
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -52,7 +56,10 @@ class MainActivity : Activity() {
             setPadding(pad, pad, pad, pad)
         }
 
-        status = TextView(this).apply { textSize = 16f }
+        status = TextView(this).apply {
+            textSize = 18f
+            setTextColor(Color.rgb(207, 198, 255))
+        }
         root.addView(status)
 
         picker = TimePicker(this).apply {
@@ -78,7 +85,7 @@ class MainActivity : Activity() {
 
         root.addView(button("Preview sound") { previewSound() })
         root.addView(button("Choose a song from my phone") { pickSong() })
-        root.addView(button("Save & turn alarm ON") { save() })
+        root.addView(button("Save & turn alarm ON", true) { save() })
         root.addView(button("Turn alarm OFF") {
             Prefs.setEnabled(this, false)
             AlarmScheduler.cancelDaily(this)
@@ -93,6 +100,7 @@ class MainActivity : Activity() {
 
         root.addView(TextView(this).apply {
             text = "\nSetup (do all three):"; textSize = 16f
+            setTextColor(Color.rgb(169, 172, 214))
         })
         root.addView(button("1. Allow notifications") {
             if (Build.VERSION.SDK_INT >= 33)
@@ -112,7 +120,16 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
 
-        setContentView(ScrollView(this).apply { addView(root) })
+        val frame = FrameLayout(this)
+        frame.addView(
+            SpaceBackground(this),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        frame.addView(
+            ScrollView(this).apply { addView(root) },
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        setContentView(frame)
 
         // Allow reading the phone's built-in sounds
         if (checkSelfPermission(audioPermission()) != PackageManager.PERMISSION_GRANTED) {
@@ -293,8 +310,8 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun button(label: String, action: () -> Unit) =
-        Button(this).apply { text = label; setOnClickListener { action() } }
+    private fun button(label: String, primary: Boolean = false, action: () -> Unit) =
+        Ui.button(this, label, primary, action)
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 }

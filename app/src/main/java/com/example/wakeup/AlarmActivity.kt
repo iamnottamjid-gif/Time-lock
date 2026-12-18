@@ -3,14 +3,16 @@ package com.example.wakeup
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -34,6 +36,10 @@ class AlarmActivity : Activity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.statusBarColor = Color.rgb(7, 8, 22)
+        window.navigationBarColor = Color.rgb(7, 8, 22)
+
+        val soft = Color.rgb(169, 172, 214)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -41,19 +47,15 @@ class AlarmActivity : Activity() {
             setPadding(48, 48, 48, 48)
         }
         root.addView(TextView(this).apply {
-            text = "WAKE UP"; textSize = 40f; gravity = Gravity.CENTER
+            text = "WAKE UP"; textSize = 42f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            letterSpacing = 0.15f
         })
 
         // Step 1: the two main buttons
         buttons = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        buttons.addView(Button(this).apply {
-            text = "I'm awake (solve math to stop)"
-            setOnClickListener { showMath() }
-        })
-        buttons.addView(Button(this).apply {
-            text = "Snooze 1 hour (locks games & social media)"
-            setOnClickListener { snooze() }
-        })
+        buttons.addView(Ui.button(this, "I'm awake (solve math to stop)", true) { showMath() })
+        buttons.addView(Ui.button(this, "Snooze 1 hour (locks games & social media)") { snooze() })
         root.addView(buttons)
 
         // Step 2: the math problem (hidden until "I'm awake" is tapped)
@@ -62,24 +64,36 @@ class AlarmActivity : Activity() {
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
-        progress = TextView(this).apply { textSize = 16f; gravity = Gravity.CENTER }
-        question = TextView(this).apply { textSize = 32f; gravity = Gravity.CENTER }
+        progress = TextView(this).apply {
+            textSize = 16f; gravity = Gravity.CENTER; setTextColor(soft)
+        }
+        question = TextView(this).apply {
+            textSize = 34f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
+        }
         input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             hint = "Your answer"
             gravity = Gravity.CENTER
-            textSize = 24f
+            textSize = 26f
+            setTextColor(Color.WHITE)
+            setHintTextColor(soft)
         }
         mathBox.addView(progress)
         mathBox.addView(question)
         mathBox.addView(input)
-        mathBox.addView(Button(this).apply {
-            text = "Submit"
-            setOnClickListener { checkAnswer() }
-        })
+        mathBox.addView(Ui.button(this, "Submit", true) { checkAnswer() })
         root.addView(mathBox)
 
-        setContentView(root)
+        val frame = FrameLayout(this)
+        frame.addView(
+            SpaceBackground(this),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        frame.addView(
+            root,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        setContentView(frame)
     }
 
     private fun showMath() {
